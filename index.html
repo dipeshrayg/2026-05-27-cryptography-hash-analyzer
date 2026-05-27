@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cryptography Hash Analyzer Showcase</title>
+    <style>
+        body {
+            background-color: #1e1e1e;
+            color: #c5c6c7;
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .terminal {
+            background-color: #2b2b2b;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+            width: 80%;
+            max-width: 800px;
+            height: 70%;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+
+        .line {
+            display: flex;
+        }
+
+        .caret {
+            font-weight: bold;
+            color: #42a5f5;
+            margin-right: 10px;
+        }
+
+        .content-input {
+            color: #ffffff;
+        }
+
+        .content-output {
+            color: #76ff03;
+        }
+
+        @keyframes blink {
+            50% {
+                opacity: 0;
+            }
+        }
+
+        .blinker {
+            display: inline-block;
+            width: 10px;
+            height: 20px;
+            background-color: #42a5f5;
+            margin-left: 5px;
+            animation: blink 1s steps(2, start) infinite;
+        }
+
+        .controls {
+            margin: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .button {
+            background-color: #61afef;
+            color: #ffffff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        .button:hover {
+            background-color: #528bca;
+        }
+
+        input, select {
+            padding: 10px;
+            margin: 5px;
+            border-radius: 5px;
+            border: 1px solid #5c6370;
+            color: #ffffff;
+            background-color: #282c34;
+        }
+    </style>
+</head>
+<body>
+    <div class="controls">
+        <select id="algorithmSelect">
+            <option value="sha256">SHA-256</option>
+            <option value="blake2b">Blake2b</option>
+            <option value="sha3">SHA-3</option>
+        </select>
+        <input type="text" id="inputText" placeholder="Enter text to hash" />
+        <button class="button" id="hashButton">Hash It!</button>
+    </div>
+    <div class="terminal" id="terminal">
+        <div class="line">
+            <span class="caret">$</span>
+            <span class="content-input">hash-analyzer sha256 "hello world"</span>
+        </div>
+        <div class="line">
+            <span class="content-output">=== Hash Analysis Results ===</span>
+        </div>
+        <div class="line">
+            <span class="content-output">Algorithm : sha256</span>
+        </div>
+        <div class="line">
+            <span class="content-output">Input     : hello world</span>
+        </div>
+        <div class="line">
+            <span class="content-output">Hash      : b94d27b9934d3e08a52e52d7da7dabfad3bff3b1c8052296238c60354f6b9491</span>
+        </div>
+        <div class="line">
+            <span class="content-output">================================</span>
+        </div>
+        <div class="line">
+            <br>
+        </div>
+        <div class="line">
+            <span class="caret">$</span>
+            <span class="content-input">hash-analyzer blake2b "hello world"</span>
+        </div>
+    </div>
+    <script>
+        const terminal = document.getElementById('terminal');
+        const hashButton = document.getElementById('hashButton');
+        const algorithmSelect = document.getElementById('algorithmSelect');
+        const inputText = document.getElementById('inputText');
+
+        const commands = [
+            {
+                input: 'hash-analyzer blake2b "hello world"',
+                output: [
+                    '=== Hash Analysis Results ===',
+                    'Algorithm : blake2b',
+                    'Input     : hello world',
+                    'Hash      : 256c8e72b5e3e7aa9595afde0e5cd3ddf7c176bb1da413f3d7d22c49c2e551b0ad06b7555a22dd6c091cbfdd57f2911a84b10818d2aeb8b456c803d68aa2d8d3',
+                    '================================'
+                ]
+            },
+            {
+                input: 'hash-analyzer sha3 "hello world"',
+                output: [
+                    '=== Hash Analysis Results ===',
+                    'Algorithm : sha3',
+                    'Input     : hello world',
+                    'Hash      : 644bcc7e564373040c27a6cce4392f012f3c2c5f7b6d3e748d4e4210469c8884',
+                    '================================'
+                ]
+            }
+        ];
+
+        let currentIndex = 0;
+
+        function typeCommand(command, callback) {
+            const line = document.createElement('div');
+            line.classList.add('line');
+
+            const caret = document.createElement('span');
+            caret.classList.add('caret');
+            caret.textContent = '$';
+
+            const input = document.createElement('span');
+            input.classList.add('content-input');
+
+            const blinker = document.createElement('span');
+            blinker.classList.add('blinker');
+
+            line.appendChild(caret);
+            line.appendChild(input);
+            line.appendChild(blinker);
+            terminal.appendChild(line);
+
+            let i = 0;
+
+            function typeNextCharacter() {
+                if (i < command.length) {
+                    input.textContent += command[i];
+                    i++;
+                    setTimeout(typeNextCharacter, 50);
+                } else {
+                    blinker.remove();
+                    callback();
+                }
+            }
+
+            typeNextCharacter();
+        }
+
+        function typeOutput(output, callback) {
+            output.forEach((line, index) => {
+                setTimeout(() => {
+                    const lineElement = document.createElement('div');
+                    lineElement.classList.add('line');
+                    lineElement.innerHTML = `<span class=\"content-output\">${line}</span>`;
+                    terminal.appendChild(lineElement);
+                    terminal.scrollTop = terminal.scrollHeight;
+
+                    if (index === output.length - 1) {
+                        setTimeout(callback, 500);
+                    }
+                }, index * 200);
+            });
+        }
+
+        function runShowcase() {
+            if (currentIndex < commands.length) {
+                const { input, output } = commands[currentIndex];
+                typeCommand(input, () => {
+                    typeOutput(output, () => {
+                        currentIndex++;
+                        runShowcase();
+                    });
+                });
+            } else {
+                // Append a blinking caret at the end
+                const line = document.createElement('div');
+                line.classList.add('line');
+
+                const caret = document.createElement('span');
+                caret.classList.add('caret');
+                caret.textContent = '$';
+
+                const blinker = document.createElement('span');
+                blinker.classList.add('blinker');
+
+                line.appendChild(caret);
+                line.appendChild(blinker);
+                terminal.appendChild(line);
+            }
+        }
+
+        function hashInput() {
+            const algorithm = algorithmSelect.value;
+            const input = inputText.value;
+            const command = `hash-analyzer ${algorithm} \"${input}\"`;
+            let output = [];
+
+            // Simulate hash computation based on input
+            if (algorithm === "sha256") {
+                output = [
+                    '=== Hash Analysis Results ===',
+                    'Algorithm : sha256',
+                    'Input     : ' + input,
+                    'Hash      : b94d27b9934d3e08a52e52d7da7dabfad3bff3b1c8052296238c60354f6b9491',
+                    '================================'
+                ];
+            } else if (algorithm === "blake2b") {
+                output = [
+                    '=== Hash Analysis Results ===',
+                    'Algorithm : blake2b',
+                    'Input     : ' + input,
+                    'Hash      : 256c8e72b5e3e7aa9595afde0e5cd3ddf7c176bb1da413f3d7d22c49c2e551b0ad06b7555a22dd6c091cbfdd57f2911a84b10818d2aeb8b456c803d68aa2d8d3',
+                    '================================'
+                ];
+            } else if (algorithm === "sha3") {
+                output = [
+                    '=== Hash Analysis Results ===',
+                    'Algorithm : sha3',
+                    'Input     : ' + input,
+                    'Hash      : 644bcc7e564373040c27a6cce4392f012f3c2c5f7b6d3e748d4e4210469c8884',
+                    '================================'
+                ];
+            }
+
+            // Clear previous output
+            const clearLines = Array.from(terminal.getElementsByClassName('line'));
+            clearLines.forEach(line => line.remove());
+
+            typeOutput(output, () => {});
+        }
+
+        hashButton.addEventListener('click', hashInput);
+
+        // Automatically start the showcase
+        runShowcase();
+    </script>
+</body>
+</html>

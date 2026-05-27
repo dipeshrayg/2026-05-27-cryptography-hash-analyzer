@@ -1,0 +1,15 @@
+[package]
+name = "cryptography-hash-analyzer"
+version = "0.1.0"
+authors = ["Your Name <your.email@example.com>"]
+edition = "2021"
+description = "A CLI tool for analyzing and comparing various cryptographic hash functions"
+license = "MIT"
+repository = "https://github.com/yourusername/cryptography-hash-analyzer"
+
+[dependencies]
+ring = "0.16.20"
+sha2 = "0.10.6"
+blake2 = "0.10.7"
+sha3 = "0.10.5"
+hex = "0.4.3"
